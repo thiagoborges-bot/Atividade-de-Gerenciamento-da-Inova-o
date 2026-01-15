@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barbearia do Futuro</title>
+    
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- CSS: Variáveis e Globais --- */
+        :root {
+            --bg-color: #020617;
+            --card-bg: #1e293b;
+            --primary-blue: #3b82f6;
+            --neon-cyan: #06b6d4;
+            --gold: #fbbf24;
+            --gold-dark: #b45309;
+            --text-main: #f8fafc;
+            --text-sec: #94a3b8;
+            --danger: #ef4444; /* Vermelho padrão */
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            width: 100vw;
+            color: var(--text-main);
+            overflow: hidden; 
+        }
+
+        /* --- Utilitários --- */
+        .hidden { display: none !important; }
+        
+        /* --- Estrutura do App --- */
+        .app-screen {
+            width: 100%;
+            max-width: 414px;
+            height: 100%;
+            max-height: 100vh;
+            background: linear-gradient(180deg, var(--bg-color) 0%, #0f172a 100%);
+            position: relative; 
+            box-shadow: 0 0 50px rgba(6, 182, 212, 0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        /* --- TELA DE LOGIN --- */
+        #login-view {
+            position: absolute; top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: 2000;
+            background: radial-gradient(circle at top right, #1e293b 0%, #020617 100%);
+            overflow-y: auto; 
+            display: flex;
+            flex-direction: column;
+            padding: 40px;
+        }
+
+        .login-content-wrapper { margin: auto 0; width: 100%; }
+        
+        .login-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            text-align: center;
+            background: linear-gradient(90deg, #fff, #94a3b8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-input {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid #334155;
+            padding: 15px;
+            border-radius: 12px;
+            color: white;
+            margin-bottom: 15px;
+            font-size: 1rem;
+            outline: none;
+        }
+        .login-input:focus { border-color: var(--primary-blue); }
+
+        .login-btn {
+            width: 100%;
+            background: var(--primary-blue);
+            color: white;
+            padding: 15px; border: none; border-radius: 12px;
+            font-weight: 600; font-size: 1rem; cursor: pointer;
+            margin-top: 10px; margin-bottom: 20px;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+            position: relative; z-index: 10;
+        }
+
+        .login-links { display: flex; flex-direction: column; gap: 10px; text-align: center; margin-top: 10px; }
+        .text-link { color: var(--text-sec); text-decoration: none; font-size: 0.9rem; cursor: pointer; padding: 5px; }
+        .text-link:hover { color: var(--neon-cyan); }
+
+        /* --- HEADER --- */
+        header {
+            flex-shrink: 0;
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 30px 24px;
+            background: rgba(2, 6, 23, 0.95);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            z-index: 10;
+        }
+        .user-info { display: flex; align-items: center; gap: 12px; }
+        .user-avatar {
+            width: 48px; height: 48px;
+            background: linear-gradient(135deg, var(--primary-blue), var(--neon-cyan));
+            border-radius: 50%; display: flex; justify-content: center; align-items: center;
+            font-size: 1.2rem; color: white;
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+        }
+        .user-name { font-size: 1.1rem; font-weight: 600; }
+        .menu-btn { background: none; border: none; color: white; font-size: 1.5rem; cursor: pointer; }
+
+        /* --- SCROLL AREA --- */
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            overflow-x: hidden;
+            min-height: 0; 
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        
+        .content-scroll::-webkit-scrollbar { width: 5px; }
+        .content-scroll::-webkit-scrollbar-track { background: transparent; }
+        .content-scroll::-webkit-scrollbar-thumb { background-color: #334155; border-radius: 10px; }
+
+        /* --- MENU LATERAL --- */
+        .sidebar {
+            position: absolute; top: 0; right: -100%;
+            width: 75%; height: 100%;
+            background: #111827;
+            padding: 80px 30px;
+            transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 999;
+            box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+            display: flex; flex-direction: column; 
+        }
+        .sidebar.active { right: 0; }
+        .close-btn { position: absolute; top: 30px; right: 30px; font-size: 1.5rem; color: var(--text-sec); cursor: pointer; }
+        
+        .sidebar ul { list-style: none; width: 100%; }
+        .sidebar li {
+            margin-bottom: 25px; font-size: 1.1rem; color: var(--text-main);
+            border-bottom: 1px solid rgba(255,255,255,0.05); padding-bottom: 10px;
+            cursor: pointer; display: flex; align-items: center; gap: 10px;
+        }
+        .sidebar li i { color: var(--neon-cyan); width: 25px; }
+        .menu-separator { margin-top: 20px; border-top: 1px solid rgba(255, 255, 255, 0.1); padding-top: 25px; }
+        .logout-item { color: #f87171 !important; } .logout-item i { color: #f87171 !important; }
+
+        .menu-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7); backdrop-filter: blur(2px);
+            z-index: 998; display: none; opacity: 0; transition: opacity 0.3s;
+        }
+        .menu-overlay.active { display: block; opacity: 1; }
+
+        /* --- COMPONENTES --- */
+        main { padding: 20px 24px; display: flex; flex-direction: column; gap: 24px; }
+        
+        .card {
+            background: rgba(30, 41, 59, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 20px; padding: 24px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* HISTÓRICO */
+        .history-item {
+            display: flex; justify-content: space-between; align-items: center;
+            padding-bottom: 15px; margin-bottom: 15px;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .history-item:last-child { border-bottom: none; padding-bottom: 0; margin-bottom: 0; }
+        .h-left { display: flex; gap: 15px; align-items: center; }
+        .h-icon {
+            width: 40px; height: 40px; background: #334155; border-radius: 10px;
+            display: flex; align-items: center; justify-content: center; color: var(--text-sec);
+        }
+        .h-icon.nevou { background: #e2e8f0; color: #0f172a; box-shadow: 0 0 10px rgba(255,255,255,0.3); } 
+        .h-info h4 { font-size: 1rem; font-weight: 600; margin-bottom: 2px; }
+        .h-info p { font-size: 0.85rem; color: var(--text-sec); }
+        .h-right { text-align: right; }
+        .h-price { font-weight: 700; color: var(--neon-cyan); }
+        .h-payment { font-size: 0.75rem; color: var(--text-sec); }
+
+        /* CALENDÁRIO - ATUALIZADO (VERMELHO) */
+        .calendar-grid {
+            display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; text-align: center; margin-top: 15px;
+        }
+        .cal-day-header { font-size: 0.8rem; color: var(--text-sec); margin-bottom: 5px; }
+        .cal-day {
+            aspect-ratio: 1; display: flex; align-items: center; justify-content: center;
+            background: #334155; border-radius: 8px; font-size: 0.9rem; cursor: pointer;
+            transition: 0.2s; position: relative;
+        }
+        .cal-day.empty { background: transparent; cursor: default; }
+        
+        .cal-day.active { background: var(--primary-blue); color: white; box-shadow: 0 0 10px var(--primary-blue); font-weight: bold; }
+        
+        .cal-day.today { border: 1px solid var(--neon-cyan); background: rgba(6, 182, 212, 0.1); color: var(--text-main); }
+        
+        .cal-day.past { opacity: 0.3; cursor: default; }
+        
+        /* BLOQUEADO / LOTADO - Estilo Vermelho */
+        .cal-day.blocked { 
+            background: rgba(239, 68, 68, 0.15); /* Vermelho translúcido */
+            border: 1px solid var(--danger);     /* Borda vermelha */
+            color: var(--danger);                /* Texto vermelho */
+            cursor: not-allowed; 
+            position: relative; 
+        }
+        
+        .cal-day.available:hover { border: 1px solid var(--neon-cyan); color: var(--neon-cyan); }
+        
+        .ai-explain { font-size: 0.8rem; color: var(--text-sec); margin-top: 10px; line-height: 1.4; border-left: 2px solid var(--neon-cyan); padding-left: 10px; }
+
+        /* PERFIL */
+        .section-title { font-size: 0.9rem; text-transform: uppercase; color: var(--text-sec); margin-bottom: 10px; letter-spacing: 1px; }
+        .profile-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .profile-row span { font-weight: 600; }
+        .btn-outline {
+            border: 1px solid rgba(255,255,255,0.2); background: transparent; color: white;
+            padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; cursor: pointer; margin-top: 10px; margin-right: 5px;
+        }
+        .btn-outline.danger { border-color: var(--danger); color: var(--danger); }
+        .gold-container { background: linear-gradient(135deg, rgba(251, 191, 36, 0.1) 0%, rgba(180, 83, 9, 0.1) 100%); border: 1px solid rgba(251, 191, 36, 0.3); }
+
+        /* RODAPÉ */
+        .app-footer { text-align: center; padding: 20px 24px 30px 24px; margin-top: auto; }
+        .academic-info { font-size: 0.65rem; color: #475569; line-height: 1.6; letter-spacing: 0.3px; }
+        .academic-info strong { color: #64748b; font-weight: 700; }
+        .divider-small { width: 40px; height: 2px; background: #334155; margin: 15px auto; border-radius: 2px; }
+
+        /* MODAIS */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8); z-index: 3000;
+            display: none; align-items: center; justify-content: center;
+            padding: 20px; animation: fadeIn 0.3s;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: #1e293b; width: 100%; max-width: 320px; padding: 25px; border-radius: 20px;
+            position: relative; text-align: center; border: 1px solid #334155;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+        .modal-box.gold { background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%); color: #1a0f00; border: none; }
+        .modal-close { position: absolute; top: 10px; right: 15px; font-size: 1.2rem; cursor: pointer; opacity: 0.7; }
+        
+        .modal-action-btn {
+            background: var(--neon-cyan); color: #000; font-weight: 700; border: none;
+            padding: 10px 20px; border-radius: 8px; margin-top: 15px; cursor: pointer; width: 100%;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        /* Outros estilos */
+        .traffic-graph { display: flex; align-items: flex-end; justify-content: space-between; height: 60px; margin-bottom: 15px; gap: 8px; }
+        .bar { flex: 1; background: #334155; border-radius: 4px; transition: height 0.5s; }
+        .bar:nth-child(1) { height: 30%; } .bar:nth-child(2) { height: 50%; } .bar:nth-child(3) { height: 80%; background: var(--primary-blue); box-shadow: 0 0 10px var(--primary-blue); } .bar:nth-child(4) { height: 60%; } .bar:nth-child(5) { height: 40%; } .bar:nth-child(6) { height: 20%; }
+        
+        .loyalty-card { background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); border: 1px solid rgba(251, 191, 36, 0.2); position: relative; overflow: hidden; }
+        .points-display { font-size: 2.5rem; font-weight: 700; color: white; text-shadow: 0 0 20px rgba(251, 191, 36, 0.3); line-height: 1; }
+        
+        .smart-btn {
+            background: linear-gradient(90deg, var(--primary-blue), var(--neon-cyan));
+            border: none; padding: 14px; border-radius: 12px;
+            color: white; font-weight: 600; font-size: 0.90rem; 
+            display: flex; align-items: center; justify-content: center; gap: 8px;
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3); cursor: pointer; width: 100%;
+        }
+        .smart-btn.disabled { background: #334155; box-shadow: none; color: #94a3b8; }
+        
+        .calendar-icon-wrapper { width: 48px; height: 48px; background: rgba(6, 182, 212, 0.1); color: var(--neon-cyan); border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; flex-shrink: 0; }
+
+    </style>
+</head>
+<body>
+
+    <div class="app-screen">
+        
+        <div class="modal-overlay" id="modal-gold">
+            <div class="modal-box gold">
+                <div class="modal-close" onclick="closeModals()">✕</div>
+                <h3 style="margin-bottom: 10px; text-transform: uppercase;"><i class="fas fa-crown"></i> Benefícios Gold</h3>
+                <p style="font-size: 0.95rem; font-weight: 500;">Com a sua assinatura Barber Gold, além de diversos outros benefícios, você acumula pontos que podem ser trocados por produtos e descontos.</p>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="modal-generic">
+            <div class="modal-box">
+                <div class="modal-close" style="color:white" onclick="closeModals()">✕</div>
+                <h3 id="modal-title" style="color: var(--neon-cyan); margin-bottom: 10px;">Aviso</h3>
+                <p id="modal-text" style="color: var(--text-sec); font-size: 0.95rem;">Mensagem...</p>
+            </div>
+        </div>
+
+        <div class="modal-overlay" id="modal-schedule">
+            <div class="modal-box">
+                <div class="modal-close" style="color:white" onclick="closeModals()">✕</div>
+                <h3 style="color: var(--neon-cyan); margin-bottom: 10px;">Confirmar</h3>
+                <p id="schedule-text" style="color: var(--text-sec); font-size: 0.95rem; margin-bottom: 10px;">Deseja agendar?</p>
+                <button class="modal-action-btn" onclick="closeModals()">AGENDAR</button>
+            </div>
+        </div>
+
+        <div class="menu-overlay" id="menu-overlay"></div>
+
+        <div id="login-view">
+            <div class="login-content-wrapper">
+                <div class="login-title">Barbearia do Futuro</div>
+                <input type="text" class="login-input" placeholder="Usuário">
+                <input type="password" class="login-input" placeholder="Senha">
+                <button class="login-btn" onclick="performLogin()">ENTRAR</button>
+                <div class="login-links">
+                    <div class="text-link" onclick="showUnavailable()">Criar uma conta</div>
+                    <div class="text-link" onclick="showUnavailable()">Esqueci a senha</div>
+                </div>
+            </div>
+            <footer class="app-footer" style="padding-bottom: 10px; margin-top: 40px;">
+                <div class="divider-small"></div>
+                <div class="academic-info">
+                    <strong>UFJF - MBA em Gestão de Projetos</strong><br>
+                    Disciplina: Gerenciamento da Inovação e Empreendedorismo em Projetos<br>
+                    Professora: Mariana Paes<br>
+                    Alunos: Gustavo, Renan, Ricardo, Thiago e Wadson
+                </div>
+            </footer>
+        </div>
+
+        <div id="app-view" class="hidden" style="display: flex; flex-direction: column; height: 100%;">
+            
+            <header>
+                <div class="user-info">
+                    <div class="user-avatar"><i class="fas fa-user"></i></div>
+                    <div class="user-name">Cliente</div>
+                </div>
+                <button class="menu-btn" onclick="toggleMenu()"><i class="fas fa-bars"></i></button>
+            </header>
+
+            <nav class="sidebar" id="sidebar">
+                <div class="close-btn" onclick="toggleMenu()">✕</div>
+                <ul>
+                    <li onclick="navTo('home')"><i class="fas fa-home"></i> Menu Principal</li>
+                    <li onclick="navTo('history')"><i class="fas fa-history"></i> Histórico de Cortes</li>
+                    <li onclick="navTo('appointments')"><i class="fas fa-calendar-check"></i> Agendamentos</li>
+                    <li onclick="navTo('profile')"><i class="fas fa-user-circle"></i> Perfil</li>
+                    <div class="menu-separator"></div>
+                    <li class="logout-item" onclick="performLogout()"><i class="fas fa-sign-out-alt"></i> Sair</li>
+                </ul>
+            </nav>
+
+            <div class="content-scroll">
+                
+                <div id="screen-home">
+                    <main>
+                        <div class="card">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 0.9rem; color: var(--text-sec);">
+                                <span>Movimentação Agora</span><span>14:00 - 15:00</span>
+                            </div>
+                            <div class="traffic-graph">
+                                <div class="bar"></div> <div class="bar"></div> <div class="bar"></div> 
+                                <div class="bar"></div> <div class="bar"></div> <div class="bar"></div>
+                            </div>
+                            <p style="font-size: 0.95rem; line-height: 1.4;">
+                                Geralmente <strong>um pouco movimentado</strong>.<br>
+                                <span style="color: #4ade80; font-size: 0.85rem;">• Sem atrasos registrados.</span>
+                            </p>
+                        </div>
+
+                        <div class="card loyalty-card">
+                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                                <span style="color: var(--gold); font-weight: 700; font-size: 1.2rem; text-transform: uppercase;">Barber Gold</span>
+                                <i class="fas fa-trophy" style="font-size: 2rem; color: var(--gold);"></i>
+                            </div>
+                            <div style="font-size: 0.8rem; color: #fbbf24; opacity: 0.8; margin-bottom: 5px;">Seus Pontos</div>
+                            <div style="display: flex; justify-content: space-between; align-items: flex-end;">
+                                <div class="points-display">10.204</div>
+                                <button onclick="openModal('modal-gold')" style="background: rgba(251, 191, 36, 0.15); border: 1px solid var(--gold); color: var(--gold); width: 30px; height: 30px; border-radius: 50%; cursor: pointer; display: flex; justify-content: center; align-items: center;"><i class="fas fa-question"></i></button>
+                            </div>
+                        </div>
+
+                        <div class="card" style="display: flex; flex-direction: column; gap: 20px;">
+                            <div style="display: flex; align-items: center; gap: 16px;">
+                                <div class="calendar-icon-wrapper"><i class="far fa-calendar-alt"></i></div>
+                                <div>
+                                    <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-sec);">Próximo agendamento</div>
+                                    <div style="font-size: 1.1rem; font-weight: 600; color: var(--text-main);">Sábado, 17 de janeiro</div>
+                                    <div style="font-size: 0.9rem; color: var(--text-sec);">10:30 • Cabelo e Barba</div>
+                                </div>
+                            </div>
+                            <button class="smart-btn" id="smartBtnHome" onclick="toggleSmartButton('smartBtnHome', 'smartTextHome', 'smartIconHome')">
+                                <i class="fas fa-magic" id="smartIconHome"></i>
+                                <span id="smartTextHome">Agendamento Inteligente Ativado</span>
+                            </button>
+                        </div>
+                    </main>
+                </div>
+
+                <div id="screen-history" class="hidden">
+                    <main>
+                        <h2 style="font-size: 1.5rem; margin-bottom: 10px;">Histórico de Cortes</h2>
+                        <div class="card">
+                            <div class="history-item">
+                                <div class="h-left">
+                                    <div class="h-icon nevou"><i class="fas fa-snowflake"></i></div>
+                                    <div class="h-info"><h4>Nevou</h4><p>Platinado</p><p style="font-size: 0.75rem; color: #94a3b8; margin-top: 2px;">22 Dez, 2025</p></div>
+                                </div>
+                                <div class="h-right"><div class="h-price">R$ 120,00</div><div class="h-payment">Pix</div></div>
+                            </div>
+                            <div class="history-item">
+                                <div class="h-left">
+                                    <div class="h-icon"><i class="fas fa-cut"></i></div>
+                                    <div class="h-info"><h4>Cabelo</h4><p>Militar</p><p style="font-size: 0.75rem; color: #94a3b8; margin-top: 2px;">15 Nov, 2025</p></div>
+                                </div>
+                                <div class="h-right"><div class="h-price">R$ 50,00</div><div class="h-payment">Crédito</div></div>
+                            </div>
+                            <div class="history-item">
+                                <div class="h-left">
+                                    <div class="h-icon"><i class="fas fa-cut"></i></div>
+                                    <div class="h-info"><h4>Cabelo + Barba</h4><p>Social</p><p style="font-size: 0.75rem; color: #94a3b8; margin-top: 2px;">10 Out, 2025</p></div>
+                                </div>
+                                <div class="h-right"><div class="h-price">R$ 70,00</div><div class="h-payment">Débito</div></div>
+                            </div>
+                            <div class="history-item">
+                                <div class="h-left">
+                                    <div class="h-icon"><i class="fas fa-user"></i></div>
+                                    <div class="h-info"><h4>Barba</h4><p>Modelada</p><p style="font-size: 0.75rem; color: #94a3b8; margin-top: 2px;">05 Set, 2025</p></div>
+                                </div>
+                                <div class="h-right"><div class="h-price">R$ 30,00</div><div class="h-payment">Dinheiro</div></div>
+                            </div>
+                             <div class="history-item">
+                                <div class="h-left">
+                                    <div class="h-icon"><i class="fas fa-cut"></i></div>
+                                    <div class="h-info"><h4>Cabelo</h4><p>Fade</p><p style="font-size: 0.75rem; color: #94a3b8; margin-top: 2px;">12 Ago, 2025</p></div>
+                                </div>
+                                <div class="h-right"><div class="h-price">R$ 50,00</div><div class="h-payment">Débito</div></div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+
+                <div id="screen-appointments" class="hidden">
+                    <main>
+                         <div class="card" style="display: flex; flex-direction: column; gap: 20px;">
+                            <div style="display: flex; align-items: center; gap: 16px;">
+                                <div class="calendar-icon-wrapper"><i class="far fa-calendar-alt"></i></div>
+                                <div>
+                                    <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-sec);">Próximo agendamento</div>
+                                    <div style="font-size: 1.1rem; font-weight: 600; color: var(--text-main);">Sábado, 17 de janeiro</div>
+                                    <div style="font-size: 0.9rem; color: var(--text-sec);">10:30 • Cabelo e Barba</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <h3 style="text-align: center; margin-bottom: 15px;">Janeiro 2026</h3>
+                            <div style="display: grid; grid-template-columns: repeat(7, 1fr); text-align: center;">
+                                <div class="cal-day-header">D</div><div class="cal-day-header">S</div><div class="cal-day-header">T</div><div class="cal-day-header">Q</div><div class="cal-day-header">Q</div><div class="cal-day-header">S</div><div class="cal-day-header">S</div>
+                            </div>
+                            <div class="calendar-grid" id="calendar-days"></div>
+                        </div>
+
+                        <div class="card">
+                             <button class="smart-btn" id="smartBtnAppt" onclick="toggleSmartButton('smartBtnAppt', 'smartTextAppt', 'smartIconAppt')">
+                                <i class="fas fa-magic" id="smartIconAppt"></i>
+                                <span id="smartTextAppt">Agendamento Inteligente Ativado</span>
+                            </button>
+                            <p class="ai-explain">
+                                O Agendamento Inteligente usa IA para analisar seu histórico de cortes e agendar automaticamente os melhores horários para você.
+                            </p>
+                        </div>
+                    </main>
+                </div>
+
+                <div id="screen-profile" class="hidden">
+                    <main>
+                        <h2 style="font-size: 1.5rem; margin-bottom: 10px;">Meu Perfil</h2>
+                        <div class="card">
+                            <div class="section-title">Dados Pessoais</div>
+                            <div class="profile-row"><span>Nome</span> <span style="font-weight: 400; color: var(--text-sec)">Cliente</span></div>
+                            <div class="profile-row"><span>E-mail</span> <span style="font-weight: 400; color: var(--text-sec)">cliente@ufjf.com.br</span></div>
+                            <div class="profile-row" style="border:none"><span>Telefone</span> <span style="font-weight: 400; color: var(--text-sec)">(32) 12345-6789</span></div>
+                        </div>
+
+                        <div class="card gold-container">
+                            <div class="section-title" style="color: var(--gold-dark);">Assinatura</div>
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 15px;">
+                                <span style="font-size: 1.2rem; font-weight: 700; color: var(--gold);">Barber Gold</span>
+                                <span style="background: var(--gold); color: #000; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700;">ATIVO</span>
+                            </div>
+                            <div style="margin-bottom: 15px;">
+                                <div style="font-size: 0.8rem; color: var(--gold); opacity: 0.8;">Pontos Acumulados</div>
+                                <div style="font-size: 1.8rem; font-weight: 700; color: white;">10.204</div>
+                            </div>
+                            <button class="btn-outline">Alterar Plano</button>
+                            <button class="btn-outline danger">Cancelar Plano</button>
+                        </div>
+
+                        <div class="card">
+                            <div class="section-title">Pagamento</div>
+                            <div style="display: flex; align-items: center; gap: 15px; margin-bottom: 15px;">
+                                <div style="width: 50px; height: 32px; background: #334155; border-radius: 4px; display: flex; align-items: center; justify-content: center;">
+                                    <i class="fab fa-cc-mastercard" style="font-size: 1.5rem; color: white;"></i>
+                                </div>
+                                <div>
+                                    <div style="font-weight: 600;">Cartão de Débito</div>
+                                    <div style="font-size: 0.85rem; color: var(--text-sec);">•••• •••• •••• 1234</div>
+                                </div>
+                            </div>
+                            <button class="btn-outline">Histórico de Cobranças</button>
+                            <button class="btn-outline">Alterar Método de Pagamento</button>
+                        </div>
+                    </main>
+                </div>
+
+                <footer class="app-footer">
+                    <div class="divider-small"></div>
+                    <div class="academic-info">
+                        <strong>UFJF - MBA em Gestão de Projetos</strong><br>
+                        Disciplina: Gerenciamento da Inovação e Empreendedorismo em Projetos<br>
+                        Professora: Mariana Paes<br>
+                        Alunos: Gustavo, Renan, Ricardo, Thiago e Wadson
+                    </div>
+                </footer>
+                
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- NAVEGAÇÃO ---
+        const screens = ['home', 'history', 'appointments', 'profile'];
+
+        function navTo(screenId) {
+            toggleMenu();
+            screens.forEach(id => {
+                document.getElementById('screen-' + id).classList.add('hidden');
+            });
+            
+            const appView = document.getElementById('app-view');
+            appView.classList.remove('hidden');
+            
+            document.getElementById('screen-' + screenId).classList.remove('hidden');
+            document.querySelector('.content-scroll').scrollTop = 0;
+        }
+
+        // --- LOGIN / LOGOUT ---
+        function performLogout() {
+            toggleMenu();
+            document.getElementById('app-view').classList.add('hidden');
+            document.getElementById('login-view').classList.remove('hidden');
+        }
+
+        function performLogin() {
+            document.getElementById('login-view').classList.add('hidden');
+            navTo('home');
+        }
+
+        // --- MENU LATERAL ---
+        function toggleMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('menu-overlay');
+            if(sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active'); overlay.classList.remove('active');
+            } else {
+                sidebar.classList.add('active'); overlay.classList.add('active');
+            }
+        }
+        document.getElementById('menu-overlay').addEventListener('click', toggleMenu);
+
+        // --- MODAIS ---
+        function openModal(id) { document.getElementById(id).classList.add('active'); }
+        
+        function showInfo(title, text) {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-text').innerText = text;
+            openModal('modal-generic');
+        }
+
+        function showScheduleModal(day) {
+            document.getElementById('schedule-text').innerText = `Deseja agendar um horário para o dia ${day} de Janeiro?`;
+            openModal('modal-schedule');
+        }
+
+        function showUnavailable() {
+            showInfo("Indisponível", "Funcionalidade indisponível no momento, tente novamente mais tarde.");
+        }
+
+        function closeModals() { document.querySelectorAll('.modal-overlay').forEach(el => el.classList.remove('active')); }
+        
+        document.querySelectorAll('.modal-overlay').forEach(el => {
+            el.addEventListener('click', function(e) { if (e.target === this) closeModals(); });
+        });
+
+        // --- CALENDÁRIO ---
+        function renderCalendar() {
+            const container = document.getElementById('calendar-days');
+            container.innerHTML = '';
+            for(let i=0; i<4; i++) { container.innerHTML += '<div class="cal-day empty"></div>'; }
+            for(let i=1; i<=31; i++) {
+                let className = 'cal-day available';
+                let onclick = `showScheduleModal(${i})`; 
+
+                if (i < 15) {
+                    className = 'cal-day past';
+                    onclick = `showInfo('Data Passada', 'Não é possível agendar nessa data.')`;
+                }
+                else if (i === 15) {
+                    className = 'cal-day today';
+                    onclick = `showScheduleModal(${i})`;
+                }
+                else if (i === 17) {
+                    className = 'cal-day active'; 
+                    onclick = `showInfo('Agendamento Confirmado', 'Seu corte de Cabelo e Barba está confirmado para o dia 17 de janeiro às 10:30.')`;
+                } 
+                else if ([20, 22, 27, 28].includes(i)) {
+                    className = 'cal-day blocked'; 
+                    onclick = `showInfo('Agenda Cheia', 'Desculpe, a agenda para o dia ${i} está lotada.')`;
+                }
+                container.innerHTML += `<div class="${className}" onclick="${onclick}">${i}</div>`;
+            }
+        }
+        renderCalendar(); 
+
+        // --- TOGGLE BTN ---
+        function toggleSmartButton(btnId, txtId, iconId) {
+            const btn = document.getElementById(btnId);
+            const txt = document.getElementById(txtId);
+            const icon = document.getElementById(iconId);
+            if (btn.classList.contains('disabled')) {
+                btn.classList.remove('disabled');
+                txt.innerText = "Agendamento Inteligente Ativado";
+                icon.className = "fas fa-magic";
+            } else {
+                btn.classList.add('disabled');
+                txt.innerText = "Agendamento Inteligente Desativado";
+                icon.className = "fas fa-toggle-off";
+            }
+        }
+    </script>
+</body>
+</html>
